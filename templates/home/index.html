@@ -1,0 +1,219 @@
+{% extends 'sp_base.html' %}
+{% load static %}
+
+{% block title %}南京工业大学国家大学科技园 - 首页{% endblock %}
+
+{% block content %}
+<!-- Banner Section -->
+<div class="ban">
+    <div class="bannerbox">
+        <div class="Homebanner" id="homeBanner">
+            <ul>
+                {% for banner in banners %}
+                <li class="{% if forloop.first %}active{% endif %}">
+                    {% if banner.link %}
+                    <a href="{{ banner.link }}" {% if banner.link|slice:":4" == "http" %}target="_blank"{% endif %}>
+                        <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+                    </a>
+                    {% else %}
+                    <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li>
+                    <img src="{% static 'images/default-banner.jpg' %}" alt="默认轮播图">
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="Homeleft">&lt;</div>
+            <div class="Homeright">&gt;</div>
+            <div class="Homedot">
+                {% for banner in banners %}
+                <a href="javascript:;" class="{% if forloop.first %}active{% endif %}"></a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="ind">
+    <div class="ind_man">
+        <div style="width: 100%; margin-bottom: 40px;">
+            <div style="width: 48%; float: left; margin-right: 4%;">
+                <!-- Park News -->
+                <div class="news-section">
+                    <h2 class="section-title">
+                        园区新闻
+                        <a href="{% url 'home:news_list_by_category' 'park' %}" style="float: right; font-size: 14px; color: #666; text-decoration: none;">更多 &gt;&gt;</a>
+                    </h2>
+                    <ul class="news-list">
+                        {% for news in park_news %}
+                        <li class="news-item">
+                            <span class="news-title">
+                                <a href="{% url 'home:news_detail' news.pk %}">
+                                    {% if news.is_top %}<span style="color: red;">[置顶]</span>{% endif %}
+                                    {{ news.title }}
+                                </a>
+                            </span>
+                            <span class="news-date">{{ news.publish_date|date:"Y-m-d" }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="news-item">暂无新闻</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div style="width: 48%; float: left;">
+                <!-- Notices -->
+                <div class="news-section">
+                    <h2 class="section-title">
+                        通知公告
+                        <a href="{% url 'home:news_list_by_category' 'notice' %}" style="float: right; font-size: 14px; color: #666; text-decoration: none;">更多 &gt;&gt;</a>
+                    </h2>
+                    <ul class="news-list">
+                        {% for notice in notices %}
+                        <li class="news-item">
+                            <span class="news-title">
+                                <a href="{% url 'home:news_detail' notice.pk %}">
+                                    {% if notice.is_top %}<span style="color: red;">[置顶]</span>{% endif %}
+                                    {{ notice.title }}
+                                </a>
+                            </span>
+                            <span class="news-date">{{ notice.publish_date|date:"Y-m-d" }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="news-item">暂无公告</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+        </div>
+
+        <div style="width: 100%; margin-bottom: 40px;">
+            <div style="width: 48%; float: left; margin-right: 4%;">
+                <!-- Innovation & Entrepreneurship -->
+                <div class="news-section">
+                    <h2 class="section-title">
+                        创新创业
+                        <a href="{% url 'home:news_list_by_category' 'innovation' %}" style="float: right; font-size: 14px; color: #666; text-decoration: none;">更多 &gt;&gt;</a>
+                    </h2>
+                    <ul class="news-list">
+                        {% for item in innovation %}
+                        <li class="news-item">
+                            <span class="news-title">
+                                <a href="{% url 'home:news_detail' item.pk %}">{{ item.title }}</a>
+                            </span>
+                            <span class="news-date">{{ item.publish_date|date:"Y-m-d" }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="news-item">暂无内容</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div style="width: 48%; float: left;">
+                <!-- Party Building -->
+                <div class="news-section">
+                    <h2 class="section-title">
+                        园区党建
+                        <a href="{% url 'home:news_list_by_category' 'party' %}" style="float: right; font-size: 14px; color: #666; text-decoration: none;">更多 &gt;&gt;</a>
+                    </h2>
+                    <ul class="news-list">
+                        {% for item in party_news %}
+                        <li class="news-item">
+                            <span class="news-title">
+                                <a href="{% url 'home:news_detail' item.pk %}">{{ item.title }}</a>
+                            </span>
+                            <span class="news-date">{{ item.publish_date|date:"Y-m-d" }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="news-item">暂无内容</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+        </div>
+
+        <!-- Service Platforms -->
+        {% if platforms %}
+        <div style="width: 100%; margin-top: 50px;">
+            <h2 class="section-title">服务平台</h2>
+            <div class="platform-grid">
+                {% for platform in platforms %}
+                <div class="platform-item">
+                    {% if platform.icon %}
+                    <img src="{{ platform.icon.url }}" alt="{{ platform.name }}">
+                    {% else %}
+                    <img src="{% static 'images/platform-default.png' %}" alt="{{ platform.name }}">
+                    {% endif %}
+                    <div class="platform-name">{{ platform.name }}</div>
+                    <div class="platform-desc">{{ platform.description|truncatechars:50 }}</div>
+                    {% if platform.link %}
+                    <a href="{{ platform.link }}" target="_blank" style="color: #0a9ec3; text-decoration: none; font-size: 14px;">了解更多 &gt;</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Banner slider functionality
+    var currentSlide = 0;
+    var slides = $('#homeBanner ul li');
+    var dots = $('.Homedot a');
+    var slideCount = slides.length;
+
+    if (slideCount > 1) {
+        function showSlide(index) {
+            slides.removeClass('active').eq(index).addClass('active');
+            dots.removeClass('active').eq(index).addClass('active');
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slideCount;
+            showSlide(currentSlide);
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slideCount) % slideCount;
+            showSlide(currentSlide);
+        }
+
+        // Auto play
+        var autoPlay = setInterval(nextSlide, 5000);
+
+        // Navigation clicks
+        $('.Homeright').click(function() {
+            clearInterval(autoPlay);
+            nextSlide();
+            autoPlay = setInterval(nextSlide, 5000);
+        });
+
+        $('.Homeleft').click(function() {
+            clearInterval(autoPlay);
+            prevSlide();
+            autoPlay = setInterval(nextSlide, 5000);
+        });
+
+        // Dot clicks
+        dots.click(function() {
+            clearInterval(autoPlay);
+            currentSlide = $(this).index();
+            showSlide(currentSlide);
+            autoPlay = setInterval(nextSlide, 5000);
+        });
+    }
+});
+</script>
+{% endblock %}

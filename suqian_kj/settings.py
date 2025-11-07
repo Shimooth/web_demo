@@ -40,9 +40,18 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Original apps
     'news',  # News app
     'notices',  # Notices app
     'accounts',  # Authentication app
+    # New apps for SP NJTECH website
+    'home',  # Homepage
+    'park',  # Park overview (园区概况)
+    'policy',  # Policy and regulations (政策法规)
+    'download',  # Download resources (资料下载)
+    'contact',  # Contact us (联系我们)
+    'service',  # Enterprise service (企业服务)
+    'party',  # Party building (园区党建)
 ]
 
 MIDDLEWARE = [

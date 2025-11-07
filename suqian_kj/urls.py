@@ -22,9 +22,16 @@ from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('news.urls')),
-    path('notices/', include('notices.urls')),
-    path('accounts/', include('accounts.urls')),
+    # SP NJTECH website URLs
+    path('', include('home.urls')),
+    path('park/', include('park.urls')),
+    path('policy/', include('policy.urls')),
+    path('download/', include('download.urls')),
+    path('contact/', include('contact.urls')),
+    # Original URLs
+    path('old/news/', include('news.urls')),
+    path('old/notices/', include('notices.urls')),
+    path('old/accounts/', include('accounts.urls')),
     path('favicon.ico', RedirectView.as_view(url='/static/images/favicon.ico')),
 ]
 

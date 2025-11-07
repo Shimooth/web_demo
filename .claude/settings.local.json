@@ -8,7 +8,14 @@
       "Bash(do echo \"=== $file ===\")",
       "Bash(head:*)",
       "Bash(done)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(tree:*)",
+      "Bash(xargs cat:*)",
+      "Bash(python -c:*)",
+      "WebFetch(domain:sp.njtech.edu.cn)",
+      "Bash(cd:*)",
+      "Bash(python scripts/scrape_site.py:*)",
+      "Bash(python scripts/init_sp_data.py:*)"
     ],
     "deny": [],
     "ask": []
