@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}通知公告 - 宿迁市科技局{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- 页面标题 -->
+            <h1 class="mb-4">通知公告</h1>
+
+            <!-- 筛选和搜索 -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <select name="type" class="form-select">
+                                <option value="">所有类型</option>
+                                {% for notice_type in notice_types %}
+                                <option value="{{ notice_type.0 }}" {% if current_type == notice_type.0 %}selected{% endif %}>
+                                    {{ notice_type.1 }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="search" class="form-control" placeholder="搜索通知..." value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">搜索</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 重要通知 -->
+            {% if important_notices %}
+            <section class="mb-5">
+                <h2 class="section-title border-bottom pb-2 mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-danger"></i> 重要通知
+                </h2>
+                {% for notice in important_notices %}
+                <article class="card mb-3 border-danger">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-star-fill text-warning"></i>
+                                <a href="{% url 'notices:detail' notice.pk %}" class="text-decoration-none">
+                                    {{ notice.title }}
+                                </a>
+                            </h5>
+                            <span class="badge bg-danger">{{ notice.notice_type }}</span>
+                        </div>
+                        <p class="card-text text-muted">{{ notice.content|truncatechars:150 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> {{ notice.publish_date|date:"Y-m-d" }}
+                                <span class="ms-3"><i class="bi bi-person"></i> {{ notice.publisher }}</span>
+                                <span class="ms-3"><i class="bi bi-eye"></i> {{ notice.view_count }}</span>
+                            </small>
+                            <a href="{% url 'notices:detail' notice.pk %}" class="btn btn-outline-danger btn-sm">查看详情</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            <!-- 通知列表 -->
+            <div class="notice-list">
+                {% for notice in notice_list %}
+                <article class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">
+                                {% if notice.is_important %}<i class="bi bi-exclamation-triangle-fill text-warning"></i> {% endif %}
+                                <a href="{% url 'notices:detail' notice.pk %}" class="text-decoration-none">
+                                    {{ notice.title }}
+                                </a>
+                            </h5>
+                            <div>
+                                <span class="badge bg-secondary me-2">{{ notice.notice_type }}</span>
+                                {% if notice.attachment %}
+                                <i class="bi bi-paperclip text-muted" title="有附件"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="card-text text-muted">{{ notice.content|truncatechars:200 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> {{ notice.publish_date|date:"Y-m-d" }}
+                                <span class="ms-3"><i class="bi bi-person"></i> {{ notice.publisher }}</span>
+                                <span class="ms-3"><i class="bi bi-eye"></i> {{ notice.view_count }}</span>
+                                {% if notice.expiry_date %}
+                                <span class="ms-3"><i class="bi bi-clock"></i> 有效期至：{{ notice.expiry_date|date:"Y-m-d" }}</span>
+                                {% endif %}
+                            </small>
+                            <a href="{% url 'notices:detail' notice.pk %}" class="btn btn-outline-primary btn-sm">查看详情</a>
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="bi bi-megaphone display-1 text-muted"></i>
+                    <p class="text-muted mt-3">暂无相关通知</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- 分页 -->
+            {% if is_paginated %}
+            <nav aria-label="通知列表分页">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}">首页</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}">上一页</a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}">下一页</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}">末页</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="col-lg-4">
+            <!-- 重要通知 -->
+            {% if important_notices %}
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill text-danger"></i> 重要通知
+                </h3>
+                <div class="list-group">
+                    {% for notice in important_notices %}
+                    <a href="{% url 'notices:detail' notice.pk %}" class="list-group-item list-group-item-action">
+                        <h6 class="mb-1">{{ notice.title }}</h6>
+                        <small class="text-muted">{{ notice.publish_date|date:"Y-m-d" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- 类型筛选 -->
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-funnel"></i> 通知类型
+                </h3>
+                <div class="list-group">
+                    <a href="{% url 'notices:list' %}" class="list-group-item list-group-item-action {% if not current_type %}active{% endif %}">
+                        全部通知
+                    </a>
+                    {% for notice_type in notice_types %}
+                    <a href="?type={{ notice_type.0 }}" class="list-group-item list-group-item-action {% if current_type == notice_type.0 %}active{% endif %}">
+                        {{ notice_type.1 }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- 快速链接 -->
+            <section>
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-link-45deg"></i> 快速链接
+                </h3>
+                <div class="list-group">
+                    <a href="{% url 'news:home' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-house"></i> 返回首页
+                    </a>
+                    <a href="{% url 'news:list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-newspaper"></i> 新闻动态
+                    </a>
+                    <a href="/admin/" class="list-group-item list-group-item-action">
+                        <i class="bi bi-gear"></i> 管理后台
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

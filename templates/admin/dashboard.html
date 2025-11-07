@@ -1,0 +1,173 @@
+{% extends "admin/base.html" %}
+
+{% block title %}控制台 - 管理后台{% endblock %}
+
+{% block page_title %}控制台{% endblock %}
+
+{% block content %}
+<!-- 统计卡片 -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            新闻总数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ news_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-newspaper fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            通知总数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ notice_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-megaphone fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            活跃新闻
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ News.query.filter_by(is_active=True).count() }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            置顶新闻
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ News.query.filter_by(is_top=True, is_active=True).count() }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-star fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快速操作 -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-lightning"></i> 快速操作
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('admin_news_create') }}" class="btn btn-primary btn-block">
+                            <i class="bi bi-plus-circle"></i> 添加新闻
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('admin_notices_create') }}" class="btn btn-success btn-block">
+                            <i class="bi bi-plus-circle"></i> 添加通知
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('admin_news_list') }}" class="btn btn-outline-primary btn-block">
+                            <i class="bi bi-list"></i> 管理新闻
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('admin_notices_list') }}" class="btn btn-outline-success btn-block">
+                            <i class="bi bi-list"></i> 管理通知
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-clock-history"></i> 最新活动
+                </h6>
+            </div>
+            <div class="card-body">
+                {% set latest_news = News.query.order_by(News.created_at.desc()).limit(3).all() %}
+                {% if latest_news %}
+                    {% for news in latest_news %}
+                    <div class="mb-2">
+                        <small class="text-muted">{{ news.created_at.strftime('%m-%d %H:%M') }}</small>
+                        <div>创建新闻: {{ news.title[:30] }}...</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">暂无最新活动</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 系统信息 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-info-circle"></i> 系统信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>系统版本:</strong> Flask Web Management System v1.0</p>
+                        <p><strong>数据库:</strong> MySQL</p>
+                        <p><strong>当前时间:</strong> {{ moment().format('YYYY-MM-DD HH:mm:ss') if moment else 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>管理员:</strong> {{ current_user.username }}</p>
+                        <p><strong>权限级别:</strong> 超级管理员</p>
+                        <p><strong>最后登录:</strong> {{ moment().format('YYYY-MM-DD HH:mm:ss') if moment else 'N/A' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

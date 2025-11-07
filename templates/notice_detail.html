@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ notice.title }} - 宿迁市科技局{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('notice_list') }}">通知公告</a></li>
+                    <li class="breadcrumb-item active">{{ notice.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <article class="notice-detail">
+                <header class="mb-4">
+                    <h1 class="notice-title">
+                        <i class="bi bi-megaphone text-primary"></i> {{ notice.title }}
+                    </h1>
+                    <div class="notice-meta text-muted mb-3">
+                        <span class="me-3">
+                            <i class="bi bi-calendar"></i> {{ notice.publish_date.strftime('%Y年%m月%d日 %H:%M') }}
+                        </span>
+                        <span class="badge bg-primary">
+                            <i class="bi bi-info-circle"></i> 通知公告
+                        </span>
+                    </div>
+                </header>
+
+                <div class="notice-content">
+                    {{ notice.content | safe }}
+                </div>
+
+                <footer class="mt-5 pt-4 border-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                发布时间：{{ notice.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <small class="text-muted">
+                                更新时间：{{ notice.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </small>
+                        </div>
+                    </div>
+                </footer>
+            </article>
+
+            <!-- 返回按钮 -->
+            <div class="mt-4">
+                <a href="{{ url_for('notice_list') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i> 返回通知列表
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- 其他通知 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-megaphone"></i> 其他通知</h6>
+                </div>
+                <div class="card-body">
+                    {% set other_notices = Notice.query.filter(Notice.id != notice.id, Notice.is_active == True).order_by(Notice.publish_date.desc()).limit(5).all() %}
+                    {% for other in other_notices %}
+                    <div class="mb-3">
+                        <h6>
+                            <a href="{{ url_for('notice_detail', notice_id=other.id) }}" class="text-decoration-none">
+                                {{ other.title[:35] }}...
+                            </a>
+                        </h6>
+                        <small class="text-muted">{{ other.publish_date.strftime('%m-%d') }}</small>
+                    </div>
+                    {% endfor %}
+                    {% if not other_notices %}
+                    <p class="text-muted">暂无其他通知</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 最新新闻 -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-newspaper"></i> 最新新闻</h6>
+                </div>
+                <div class="card-body">
+                    {% set recent_news = News.query.filter_by(is_active=True).order_by(News.publish_date.desc()).limit(5).all() %}
+                    {% for news in recent_news %}
+                    <div class="mb-2">
+                        <a href="{{ url_for('news_detail', news_id=news.id) }}" class="text-decoration-none">
+                            {{ news.title[:30] }}...
+                        </a>
+                        <br>
+                        <small class="text-muted">{{ news.publish_date.strftime('%m-%d') }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

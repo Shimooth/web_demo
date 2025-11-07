@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}{{ news.title }} - 宿迁市科技局{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('news_list') }}">新闻动态</a></li>
+                    <li class="breadcrumb-item active">{{ news.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <article class="news-detail">
+                <header class="mb-4">
+                    <h1 class="news-title">{{ news.title }}</h1>
+                    <div class="news-meta text-muted mb-3">
+                        <span class="me-3">
+                            <i class="bi bi-calendar"></i> {{ news.publish_date.strftime('%Y年%m月%d日 %H:%M') }}
+                        </span>
+                        {% if news.author %}
+                        <span class="me-3">
+                            <i class="bi bi-person"></i> 作者：{{ news.author }}
+                        </span>
+                        {% endif %}
+                        <span class="me-3">
+                            <i class="bi bi-tag"></i> 分类：{{ news.category }}
+                        </span>
+                        {% if news.is_top %}
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-pin-angle-fill"></i> 置顶
+                        </span>
+                        {% endif %}
+                    </div>
+                </header>
+
+                <div class="news-content">
+                    {{ news.content | safe }}
+                </div>
+
+                <footer class="mt-5 pt-4 border-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                发布时间：{{ news.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <small class="text-muted">
+                                更新时间：{{ news.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </small>
+                        </div>
+                    </div>
+                </footer>
+            </article>
+
+            <!-- 返回按钮 -->
+            <div class="mt-4">
+                <a href="{{ url_for('news_list') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i> 返回新闻列表
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- 相关新闻 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-newspaper"></i> 相关新闻</h6>
+                </div>
+                <div class="card-body">
+                    {% set related_news = News.query.filter(News.id != news.id, News.category == news.category, News.is_active == True).order_by(News.publish_date.desc()).limit(5).all() %}
+                    {% for related in related_news %}
+                    <div class="mb-3">
+                        <h6>
+                            <a href="{{ url_for('news_detail', news_id=related.id) }}" class="text-decoration-none">
+                                {{ related.title[:35] }}...
+                            </a>
+                        </h6>
+                        <small class="text-muted">{{ related.publish_date.strftime('%m-%d') }}</small>
+                    </div>
+                    {% endfor %}
+                    {% if not related_news %}
+                    <p class="text-muted">暂无相关新闻</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 最新通知 -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-megaphone"></i> 最新通知</h6>
+                </div>
+                <div class="card-body">
+                    {% set recent_notices = Notice.query.filter_by(is_active=True).order_by(Notice.publish_date.desc()).limit(5).all() %}
+                    {% for notice in recent_notices %}
+                    <div class="mb-2">
+                        <a href="{{ url_for('notice_detail', notice_id=notice.id) }}" class="text-decoration-none">
+                            {{ notice.title[:30] }}...
+                        </a>
+                        <br>
+                        <small class="text-muted">{{ notice.publish_date.strftime('%m-%d') }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

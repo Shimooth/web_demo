@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}{{ news.title }} - 宿迁市科技局{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- 文章内容 -->
+            <article class="card">
+                <div class="card-body">
+                    <!-- 文章标题 -->
+                    <header class="mb-4">
+                        <h1 class="display-5">{{ news.title }}</h1>
+                        <div class="d-flex justify-content-between align-items-center text-muted mb-3">
+                            <div>
+                                <span class="badge bg-primary me-2">{{ news.category }}</span>
+                                {% if news.is_top %}<span class="badge bg-warning me-2">置顶</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-muted small">
+                            <div>
+                                <i class="bi bi-person"></i> {{ news.author }}
+                                <span class="ms-3"><i class="bi bi-calendar"></i> {{ news.publish_date|date:"Y年m月d日 H:i" }}</span>
+                            </div>
+                            <div>
+                                <i class="bi bi-eye"></i> {{ news.view_count }} 次浏览
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- 封面图片 -->
+                    {% if news.image %}
+                    <div class="mb-4">
+                        <img src="{{ news.image.url }}" class="img-fluid rounded" alt="{{ news.title }}">
+                    </div>
+                    {% endif %}
+
+                    <!-- 文章内容 -->
+                    <div class="article-content">
+                        {{ news.content|linebreaks }}
+                    </div>
+
+                    <!-- 文章底部信息 -->
+                    <footer class="mt-4 pt-4 border-top">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                发布时间：{{ news.created_at|date:"Y年m月d日" }}
+                                {% if news.updated_at != news.created_at %}
+                                <span class="ms-3">最后更新：{{ news.updated_at|date:"Y年m月d日" }}</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <!-- 分享按钮可以在这里添加 -->
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </article>
+
+            <!-- 上一篇/下一篇导航 -->
+            <nav class="mt-4">
+                <div class="row">
+                    <div class="col-6">
+                        {% if prev_news %}
+                        <a href="{% url 'news:detail' prev_news.pk %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> {{ prev_news.title|truncatechars:30 }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="col-6 text-end">
+                        {% if next_news %}
+                        <a href="{% url 'news:detail' next_news.pk %}" class="btn btn-outline-secondary">
+                            {{ next_news.title|truncatechars:30 }} <i class="bi bi-arrow-right"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </nav>
+
+            <!-- 相关新闻 -->
+            {% if related_news %}
+            <section class="mt-5">
+                <h3 class="section-title border-bottom pb-2 mb-4">相关新闻</h3>
+                <div class="row">
+                    {% for related in related_news %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <a href="{% url 'news:detail' related.slug %}" class="text-decoration-none">
+                                        {{ related.title }}
+                                    </a>
+                                </h6>
+                                <p class="card-text small text-muted">{{ related.summary|truncatechars:100 }}</p>
+                                <small class="text-muted">{{ related.publish_date|date:"Y-m-d" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="col-lg-4">
+            <!-- 返回按钮 -->
+            <div class="mb-4">
+                <a href="{% url 'news:list' %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-arrow-left"></i> 返回新闻列表
+                </a>
+            </div>
+
+            <!-- 置顶新闻 -->
+            {% if top_news %}
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-star-fill text-warning"></i> 置顶新闻
+                </h3>
+                <div class="list-group">
+                    {% for news in top_news %}
+                    <a href="{% url 'news:detail' news.pk %}" class="list-group-item list-group-item-action {% if news.id == current_news.id %}active{% endif %}">
+                        <h6 class="mb-1">{{ news.title }}</h6>
+                        <small class="text-muted">{{ news.publish_date|date:"Y-m-d" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- 同分类新闻 -->
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-tags"></i> {{ news.category }}分类
+                </h3>
+                <div class="list-group">
+                    {% for related in related_news %}
+                    <a href="{% url 'news:detail' related.slug %}" class="list-group-item list-group-item-action">
+                        <h6 class="mb-1">{{ related.title }}</h6>
+                        <small class="text-muted">{{ related.publish_date|date:"Y-m-d" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- 快速链接 -->
+            <section>
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-link-45deg"></i> 快速链接
+                </h3>
+                <div class="list-group">
+                    <a href="{% url 'news:list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-newspaper"></i> 新闻动态
+                    </a>
+                    <a href="{% url 'notices:list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-megaphone"></i> 通知公告
+                    </a>
+                    <a href="{% url 'news:home' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-house"></i> 返回首页
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<style>
+.article-content {
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+.article-content p {
+    margin-bottom: 1rem;
+}
+
+.article-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mysql:*)",
+      "Bash(python manage.py:*)",
+      "Bash(python scripts/create_admin.py:*)",
+      "Bash(for file in templates/404.html templates/base.html templates/accounts/login.html)",
+      "Bash(do echo \"=== $file ===\")",
+      "Bash(head:*)",
+      "Bash(done)",
+      "Bash(find:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

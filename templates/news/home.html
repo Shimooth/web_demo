@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}首页 - 宿迁市科技局{% endblock %}
+
+{% block content %}
+<!-- 轮播图 -->
+<div id="mainCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="2"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="{% static 'images/slide1.jpg' %}" class="d-block w-100" alt="体育系风采">
+            <div class="carousel-caption">
+                <h3>宿迁市科技局</h3>
+                <p>推动科技创新发展，服务经济社会发展</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'images/slide2.jpg' %}" class="d-block w-100" alt="体育教学">
+            <div class="carousel-caption">
+                <h3>政务服务</h3>
+                <p>便民利民，高效透明的政务服务平台</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'images/slide3.jpg' %}" class="d-block w-100" alt="体育竞赛">
+            <div class="carousel-caption">
+                <h3>科技创新</h3>
+                <p>推动科技进步，促进产业升级</p>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<div class="container">
+    <div class="row">
+        <!-- 左侧内容 -->
+        <div class="col-lg-8">
+            <!-- 置顶新闻 -->
+            {% if top_news %}
+            <section class="mb-5">
+                <h2 class="section-title border-bottom pb-2 mb-4">
+                    <i class="bi bi-star-fill text-warning"></i> 置顶新闻
+                </h2>
+                <div class="row">
+                    {% for news in top_news %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <span class="badge bg-warning text-dark mb-2">{{ news.category }}</span>
+                                <h5 class="card-title">
+                                    <a href="{% url 'news:detail' news.pk %}" class="text-decoration-none">
+                                        {{ news.title }}
+                                    </a>
+                                </h5>
+                                <p class="card-text">{{ news.summary|truncatechars:100 }}</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i> {{ news.publish_date|date:"Y-m-d" }}
+                                    {% if news.author %}<span class="ms-3"><i class="bi bi-person"></i> {{ news.author }}</span>{% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- 政务动态 -->
+            <section class="mb-5">
+                <h2 class="section-title border-bottom pb-2 mb-4">
+                    <i class="bi bi-building"></i> 政务动态
+                </h2>
+                <div class="row">
+                    {% for news in department_news %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <a href="{% url 'news:detail' news.pk %}" class="text-decoration-none">
+                                        {{ news.title }}
+                                    </a>
+                                </h6>
+                                <p class="card-text small">{{ news.summary|truncatechars:80 }}</p>
+                                <small class="text-muted">{{ news.publish_date|date:"Y-m-d" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- 政策文件 -->
+            <section class="mb-5">
+                <h2 class="section-title border-bottom pb-2 mb-4">
+                    <i class="bi bi-book"></i> 政策文件
+                </h2>
+                <div class="row">
+                    {% for news in teaching_news %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <a href="{% url 'news:detail' news.pk %}" class="text-decoration-none">
+                                        {{ news.title }}
+                                    </a>
+                                </h6>
+                                <p class="card-text small">{{ news.summary|truncatechars:80 }}</p>
+                                <small class="text-muted">{{ news.publish_date|date:"Y-m-d" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- 右侧内容 -->
+        <div class="col-lg-4">
+            <!-- 科技资讯 -->
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-people"></i> 科技资讯
+                </h3>
+                <div class="news-list">
+                    {% for news in student_news %}
+                    <div class="news-item mb-3 pb-3 border-bottom">
+                        <h6>
+                            <a href="{% url 'news:detail' news.pk %}" class="text-decoration-none">
+                                {{ news.title }}
+                            </a>
+                        </h6>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> {{ news.publish_date|date:"Y-m-d" }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- 通知公告 -->
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-trophy"></i> 通知公告
+                </h3>
+                <div class="news-list">
+                    {% for news in competition_news %}
+                    <div class="news-item mb-3 pb-3 border-bottom">
+                        <h6>
+                            <a href="{% url 'news:detail' news.pk %}" class="text-decoration-none">
+                                {{ news.title }}
+                            </a>
+                        </h6>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> {{ news.publish_date|date:"Y-m-d" }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- 快速链接 -->
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-link-45deg"></i> 快速链接
+                </h3>
+                <div class="list-group">
+                    <a href="{% url 'news:list' %}?category=政务动态" class="list-group-item list-group-item-action">
+                        <i class="bi bi-building"></i> 政务动态
+                    </a>
+                    <a href="{% url 'news:list' %}?category=政策文件" class="list-group-item list-group-item-action">
+                        <i class="bi bi-book"></i> 政策文件
+                    </a>
+                    <a href="{% url 'news:list' %}?category=科技资讯" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people"></i> 科技资讯
+                    </a>
+                    <a href="{% url 'news:list' %}?category=通知公告" class="list-group-item list-group-item-action">
+                        <i class="bi bi-trophy"></i> 通知公告
+                    </a>
+                    <a href="{% url 'notices:list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-megaphone"></i> 重要通知
+                    </a>
+                </div>
+            </section>
+
+            <!-- 联系信息 -->
+            <section>
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-telephone"></i> 联系我们
+                </h3>
+                <div class="card">
+                    <div class="card-body">
+                        <p class="mb-2"><strong>地址：</strong>江苏省宿迁市洪泽湖路1号</p>
+                        <p class="mb-2"><strong>电话：</strong>0527-84359000</p>
+                        <p class="mb-2"><strong>邮箱：</strong>info@suqian.gov.cn</p>
+                        <p class="mb-0"><strong>办公时间：</strong>周一至周五 8:00-17:00</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

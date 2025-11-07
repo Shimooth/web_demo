@@ -1,0 +1,113 @@
+{% extends "admin/base.html" %}
+
+{% block title %}通知管理 - 管理后台{% endblock %}
+
+{% block page_title %}通知管理{% endblock %}
+
+{% block content %}
+<!-- 操作按钮 -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('admin_notices_create') }}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> 添加通知
+        </a>
+    </div>
+    <div class="text-muted">
+        共 {{ notices.total }} 条通知
+    </div>
+</div>
+
+<!-- 通知列表 -->
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>标题</th>
+                        <th>状态</th>
+                        <th>发布时间</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in notices.items %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-megaphone text-primary"></i>
+                            {{ item.title[:40] }}{% if item.title|length > 40 %}...{% endif %}
+                        </td>
+                        <td>
+                            {% if item.is_active %}
+                            <span class="badge bg-success">显示</span>
+                            {% else %}
+                            <span class="badge bg-danger">隐藏</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.publish_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('notice_detail', notice_id=item.id) }}" class="btn btn-outline-primary" target="_blank" title="查看">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('admin_notices_edit', notice_id=item.id) }}" class="btn btn-outline-warning" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin_notices_delete', notice_id=item.id) }}" style="display: inline;" onsubmit="return confirm('确定要删除这条通知吗？')">
+                                    <button type="submit" class="btn btn-outline-danger" title="删除">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">暂无通知</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        {% if notices.pages > 1 %}
+        <nav aria-label="通知分页">
+            <ul class="pagination justify-content-center mb-0">
+                {% if notices.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin_notices_list', page=notices.prev_num) }}">上一页</a>
+                </li>
+                {% endif %}
+
+                {% for page_num in notices.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != notices.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin_notices_list', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if notices.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin_notices_list', page=notices.next_num) }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

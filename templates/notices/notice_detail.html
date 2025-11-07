@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}{{ notice.title }} - 宿迁市科技局{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- 通知内容 -->
+            <article class="card">
+                <div class="card-body">
+                    <!-- 通知标题 -->
+                    <header class="mb-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h1 class="display-5">{{ notice.title }}</h1>
+                            <div>
+                                <span class="badge bg-primary me-2">{{ notice.notice_type }}</span>
+                                {% if notice.is_important %}<span class="badge bg-danger me-2">重要</span>{% endif %}
+                                {% if notice.attachment %}<span class="badge bg-info me-2">有附件</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-muted mb-3">
+                            <div>
+                                <i class="bi bi-person"></i> {{ notice.publisher }}
+                                <span class="ms-3"><i class="bi bi-calendar"></i> {{ notice.publish_date|date:"Y年m月d日 H:i" }}</span>
+                                {% if notice.expiry_date %}
+                                <span class="ms-3"><i class="bi bi-clock"></i> 有效期至：{{ notice.expiry_date|date:"Y年m月d日" }}</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <i class="bi bi-eye"></i> {{ notice.view_count }} 次浏览
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- 附件下载 -->
+                    {% if notice.attachment %}
+                    <div class="alert alert-info d-flex align-items-center mb-4">
+                        <i class="bi bi-paperclip me-2"></i>
+                        <div class="flex-grow-1">
+                            <strong>附件：</strong>
+                            <a href="{{ notice.attachment.url }}" download class="btn btn-sm btn-outline-info ms-2">
+                                <i class="bi bi-download"></i> 下载附件
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- 通知内容 -->
+                    <div class="article-content">
+                        {{ notice.content|linebreaks }}
+                    </div>
+
+                    <!-- 通知底部信息 -->
+                    <footer class="mt-4 pt-4 border-top">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                发布时间：{{ notice.created_at|date:"Y年m月d日" }}
+                                {% if notice.updated_at != notice.created_at %}
+                                <span class="ms-3">最后更新：{{ notice.updated_at|date:"Y年m月d日" }}</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <!-- 打印按钮 -->
+                                <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-printer"></i> 打印
+                                </button>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </article>
+
+            <!-- 相关通知 -->
+            {% if related_notices %}
+            <section class="mt-5">
+                <h3 class="section-title border-bottom pb-2 mb-4">相关通知</h3>
+                <div class="row">
+                    {% for related in related_notices %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <a href="{% url 'notices:detail' related.slug %}" class="text-decoration-none">
+                                        {% if related.is_important %}<i class="bi bi-exclamation-triangle-fill text-warning"></i> {% endif %}
+                                        {{ related.title }}
+                                    </a>
+                                </h6>
+                                <p class="card-text small text-muted">{{ related.content|truncatechars:100 }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">{{ related.publish_date|date:"Y-m-d" }}</small>
+                                    <span class="badge bg-secondary">{{ related.notice_type }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="col-lg-4">
+            <!-- 返回按钮 -->
+            <div class="mb-4">
+                <a href="{% url 'notices:list' %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-arrow-left"></i> 返回通知列表
+                </a>
+            </div>
+
+            <!-- 重要通知 -->
+            {% if important_notices %}
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill text-danger"></i> 重要通知
+                </h3>
+                <div class="list-group">
+                    {% for imp_notice in important_notices %}
+                    <a href="{% url 'notices:detail' imp_notice.pk %}" class="list-group-item list-group-item-action {% if imp_notice.id == notice.id %}active{% endif %}">
+                        <h6 class="mb-1">{{ imp_notice.title }}</h6>
+                        <small class="text-muted">{{ imp_notice.publish_date|date:"Y-m-d" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- 同类型通知 -->
+            <section class="mb-4">
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-tags"></i> {{ notice.notice_type }}类通知
+                </h3>
+                <div class="list-group">
+                    {% for related in related_notices %}
+                    <a href="{% url 'notices:detail' related.slug %}" class="list-group-item list-group-item-action">
+                        <h6 class="mb-1">{{ related.title }}</h6>
+                        <small class="text-muted">{{ related.publish_date|date:"Y-m-d" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- 快速链接 -->
+            <section>
+                <h3 class="section-title border-bottom pb-2 mb-3">
+                    <i class="bi bi-link-45deg"></i> 快速链接
+                </h3>
+                <div class="list-group">
+                    <a href="{% url 'notices:list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-megaphone"></i> 通知公告
+                    </a>
+                    <a href="{% url 'news:list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-newspaper"></i> 新闻动态
+                    </a>
+                    <a href="{% url 'news:home' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-house"></i> 返回首页
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<style>
+.article-content {
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+.article-content p {
+    margin-bottom: 1rem;
+}
+
+.article-content ul,
+.article-content ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+}
+
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .btn {
+        display: none !important;
+    }
+}
+</style>
+
+<script>
+// 打印功能
+function printNotice() {
+    window.print();
+}
+
+// 自动检测过期通知
+document.addEventListener('DOMContentLoaded', function() {
+    {% if notice.expiry_date %}
+    var expiryDate = new Date('{{ notice.expiry_date|date:"Y-m-d" }}');
+    var currentDate = new Date();
+
+    if (currentDate > expiryDate) {
+        // 如果通知已过期，显示提示
+        var warningDiv = document.createElement('div');
+        warningDiv.className = 'alert alert-warning alert-dismissible fade show';
+        warningDiv.innerHTML = `
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <strong>注意：</strong> 此通知已过期，内容可能不再适用。
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        var article = document.querySelector('.card-body');
+        article.insertBefore(warningDiv, article.firstChild);
+    }
+    {% endif %}
+});
+</script>
+{% endblock %}
